@@ -24,12 +24,21 @@ LocateShare-main/
 │       │   ├── java/com/skul9x/locateshare/
 │       │   │   ├── MainActivity.kt             # Màn hình khởi đầu: Điều hướng chế độ Xe hoặc Điện thoại
 │       │   │   ├── PhoneActivity.kt            # Giao diện Gửi: Nhận Share Intent từ Maps & gửi Supabase
-│       │   │   ├── CarActivity.kt              # Giao diện Xe: Nhận vị trí, Double-tap Floating Card Popup (85% Blur), Auto Wi-Fi dismiss
+│       │   │   ├── CarActivity.kt              # Giao diện Xe: Nhận vị trí, Double-tap Floating Card Popup (85% Blur), Auto Wi-Fi dismiss, nút kích hoạt Bus 40 Floating Tracker
 │       │   │   ├── SettingsActivity.kt         # Giao diện Cài đặt: Quản lý danh sách Yêu thích (Favorites)
 │       │   │   │
 │       │   │   ├── adapter/
 │       │   │   │   ├── FavoriteAdapter.kt      # RecyclerView Adapter danh sách địa điểm yêu thích (SettingsActivity)
 │       │   │   │   └── FavoriteCardAdapter.kt  # RecyclerView Adapter thẻ xe hơi ô tô (CarActivity Floating Popup)
+│       │   │   │
+│       │   │   ├── bus/
+│       │   │   │   ├── TimBusModels.kt         # Domain models (TimBusVehicle, BusUiState) cho tuyến Bus 40
+│       │   │   │   ├── TimBusParser.kt         # Parser JSON đa hình, bộ lọc Route 40 & formatters tiếng Việt
+│       │   │   │   ├── TimBusClient.kt         # OkHttp client gọi TimBus API với cơ chế Primary/Fallback failover
+│       │   │   │   ├── BusOverlayController.kt # Coroutine polling engine 20s phát StateFlow<BusUiState>
+│       │   │   │   ├── OverlayDragClampHelper.kt # Toán học phân biệt tap/drag & giới hạn tọa độ trong màn hình
+│       │   │   │   ├── OverlayPermissionHelper.kt# Kiểm tra quyền SYSTEM_ALERT_WINDOW / POST_NOTIFICATIONS & Window/FGS type API 24–35
+│       │   │   │   └── Bus40OverlayService.kt  # LifecycleService (specialUse FGS) gắn WindowManager floating card
 │       │   │   │
 │       │   │   ├── network/
 │       │   │   │   ├── ApiService.kt           # Interface Retrofit định nghĩa REST APIs cho Supabase
@@ -52,16 +61,18 @@ LocateShare-main/
 │       │       │   ├── dialog_edit_favorite.xml# Layout dialog thêm/sửa địa điểm ưa thích
 │       │       │   ├── dialog_favorites_card_popup.xml # Layout floating modal popup danh sách ưa thích (Car Mode)
 │       │       │   ├── item_favorite.xml       # Layout phần tử danh sách địa điểm ưa thích (Settings)
-│       │       │   └── item_favorite_card.xml  # Layout thẻ Card địa điểm ô tô cảm ứng lớn (Car Popup)
+│       │       │   ├── item_favorite_card.xml  # Layout thẻ Card địa điểm ô tô cảm ứng lớn (Car Popup)
+│       │       │   └── view_floating_bus40.xml # Layout cửa sổ nổi theo dõi Bus 40 (Dark-mode, 260dp)
 │       │       │
 │       │       ├── layout-land/
 │       │       │   └── activity_settings.xml   # Layout màn hình cài đặt tối ưu cho màn hình Ngang (Landscape)
 │       │       │
-│       │       ├── drawable/                   # Tài nguyên đồ họa XML (bg_dialog_card_popup, bg_card_favorite, bg_btn_open_map, scrollbar_thumb_car...)
+│       │       ├── drawable/                   # Tài nguyên đồ họa XML (bg_dialog_card_popup, bg_card_favorite, bg_btn_open_map, bg_floating_bus_card, ic_bus, ic_refresh, ic_close, scrollbar_thumb_car...)
 │       │       └── values/                     # Colors, Strings, Themes (FloatingDialogTheme, Dark/Light Theme)
 │       │
 │       └── test/java/com/skul9x/locateshare/
 │           ├── CarActivityAutoDismissWifiTest.kt      # Test tự động tắt Wi-Fi Dialog khi reconnect
+│           ├── CarActivityBus40IntegrationTest.kt     # Test tích hợp nút Bus 40, luồng xin quyền Overlay & khởi chạy FGS
 │           ├── CarActivityFavoritesInteractionTest.kt # Test cử chỉ chạm đúp mở Popup Favorites
 │           ├── CarActivityFloatingCardPopupTest.kt    # Test tích hợp Floating Card Popup & 85% Blur trong CarActivity
 │           ├── CarActivitySupabaseConnectionFailureTest.kt # Test xử lý khi Supabase lỗi kết nối
@@ -69,6 +80,11 @@ LocateShare-main/
 │           │
 │           ├── adapter/
 │           │   └── FavoriteCardAdapterTest.kt         # Test RecyclerView Adapter thẻ ô tô cho Floating Popup
+│           │
+│           ├── bus/
+│           │   ├── TimBusClientAndParserTest.kt       # Test TimBus JSON parser đa hình, lọc tuyến 40 & HTTP failover
+│           │   ├── BusOverlayEngineAndLayoutTest.kt   # Test vòng lặp polling 20s, logic kéo/clamp & layout XML overlay
+│           │   └── Bus40OverlayServiceAndManifestTest.kt # Test Manifest specialUse FGS, permission helper & UI mapper
 │           │
 │           ├── layout/
 │           │   ├── FloatingCardPopupXmlTest.kt        # Test XML layout dialog popup thẻ & item card ô tô
@@ -112,6 +128,7 @@ LocateShare-main/
      - Áp dụng `FLAG_BLUR_BEHIND` và `blurBehindRadius = 60` trên Android 12+ (API 31+) để tạo hiệu ứng mờ nhòe kính mờ phía sau modal.
      - Khung dialog bo góc nổi dạng thẻ card trên nền tối (`#1E1E1E`).
    - Tích hợp `NetworkConnectivityObserver`: Theo dõi mạng thời gian thực, tự động ẩn Dialog Wi-Fi khi có mạng trở lại và gọi `SupabaseConnectionGuard` để tự động tải dữ liệu mới.
+   - Tích hợp nút **Bus 40 (`btnBus40`)**: Kiểm tra quyền `SYSTEM_ALERT_WINDOW` / `POST_NOTIFICATIONS` qua `ActivityResultLauncher`, khởi chạy `Bus40OverlayService` an toàn (Android 15 `try/catch`) hoặc gửi `ACTION_REFRESH` nếu cửa sổ nổi đang mở, và giữ nguyên overlay khi `CarActivity` bị đóng.
 4. **`SettingsActivity.kt`**:
    - Quản lý danh sách các địa điểm yêu thích (CRUD: Create, Read, Update, Delete).
    - Hỗ trợ đánh dấu vị trí mặc định ⭐ (`is_starred = true`).
@@ -145,6 +162,16 @@ LocateShare-main/
 4. **`SupabaseConnectionGuard.kt`**:
    - Bảo vệ hệ thống khỏi việc gọi API dồn dập khi mạng chập chờn bật/tắt liên tục.
    - Áp dụng cơ chế Cooldown (mặc định 30 giây).
+
+### D. Tầng Bus 40 Floating Tracker (`bus/`)
+1. **`TimBusModels.kt` & `TimBusParser.kt` & `TimBusClient.kt`**:
+   - Mô hình hóa dữ liệu xe buýt (`TimBusVehicle`, `BusUiState`), phân tích JSON đa hình từ TimBus (`JsonParser().parse()`), lọc tuyến 40/40CT, định dạng khoảng cách/ETA tiếng Việt và gọi API `StationID=1816` với cơ chế chuyển đổi Primary/Fallback URL.
+2. **`BusOverlayController.kt` & `OverlayDragClampHelper.kt`**:
+   - `BusOverlayController` chạy vòng lặp polling 20 giây trên `Dispatchers.IO`, phát `StateFlow<BusUiState>` và kiểm tra giờ nghỉ (21:30–05:00).
+   - `OverlayDragClampHelper` phân tách thao tác chạm/kéo dựa trên `scaledTouchSlop` và giới hạn tọa độ cửa sổ trong kích thước màn hình.
+3. **`OverlayPermissionHelper.kt` & `Bus40OverlayService.kt`**:
+   - `OverlayPermissionHelper` kiểm tra `Settings.canDrawOverlays`, nhu cầu `POST_NOTIFICATIONS` (API 33+) và chọn Window/FGS type tương thích API 24–35.
+   - `Bus40OverlayService` kế thừa `LifecycleService` với `foregroundServiceType="specialUse"`, gắn `view_floating_bus40.xml` lên `WindowManager` (`FLAG_NOT_FOCUSABLE`) để hiển thị đè lên Google Maps và tự động hủy polling khi người dùng nhấn đóng.
 
 ---
 
@@ -235,6 +262,7 @@ Hệ thống kiểm thử bao gồm **86 Test Cases** được chia làm 4 nhóm
 | **Network & Guard** | `NetworkConnectivityObserverTest` <br/> `NetworkUtilsTest` <br/> `CarActivityAutoDismissWifiTest` <br/> `CarActivitySupabaseConnectionFailureTest` | Kiểm tra lắng nghe trạng thái mạng, tự động tắt popup Wi-Fi khi có lại mạng, và xử lý khi mất kết nối tới Supabase. |
 | **Parser & Integration** | `LocationParserTest` <br/> `SupabaseIntegrationTest` | Kiểm tra giải mã tên địa điểm tiếng Việt có dấu, resolve link ngắn, và gọi API thực tế tới Supabase. |
 | **Layout & System Insets** | `CarLayoutXmlTest` <br/> `SettingsPortraitLayoutTest` <br/> `SettingsLandscapeLayoutTest` <br/> `SettingsStatusbarInsetsTest` | Kiểm tra giao diện XML thích ứng đúng với hướng màn hình (Portrait/Landscape) và thanh trạng thái (StatusBar). |
+| **Bus 40 Floating Tracker** | `TimBusClientAndParserTest` <br/> `BusOverlayEngineAndLayoutTest` <br/> `Bus40OverlayServiceAndManifestTest` <br/> `CarActivityBus40IntegrationTest` | Kiểm tra parser/client TimBus, polling engine 20s, drag/clamp, Manifest `specialUse` FGS, UI presentation mapper và luồng tích hợp nút Bus 40 trong `CarActivity`. |
 
 ---
 

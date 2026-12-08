@@ -1,25 +1,96 @@
 {
-  "updated_at": "2026-03-30T19:42:00Z",
+  "updated_at": "2026-12-08T13:12:00Z",
   "working_on": {
-    "feature": "Project Context Recovery",
-    "task": "Initializing project brain and documentation",
-    "status": "active",
-    "files": [".brain/brain.json", ".brain/session.json"],
-    "notes": "Analyzing project structure and basic functionality."
+    "feature": "Floating Bus 40 Tracker Overlay",
+    "task": "Completed Phase 04: CarActivity Integration, Permission UX & Documentation",
+    "status": "completed_phase_04",
+    "files": [
+      "app/src/main/res/layout/activity_car.xml",
+      "app/src/main/java/com/skul9x/locateshare/CarActivity.kt",
+      "STRUCTURE.md",
+      "app/src/test/java/com/skul9x/locateshare/CarActivityBus40IntegrationTest.kt",
+      "plans/261208-1951-floating-bus40-tracker/phase-04-car-activity-integration.md",
+      "plans/261208-1951-floating-bus40-tracker/plan.md"
+    ],
+    "notes": "All 6 JVM unit tests in CarActivityBus40IntegrationTest passed (0 failures, 0 skipped). Floating Bus 40 Tracker plan (Phases 01-04) is complete."
   },
-  "pending_tasks": [
-    { "task": "Verify Android app configuration", "priority": "high" },
-    { "task": "Check backend write permissions on hosting", "priority": "medium" }
-  ],
+  "pending_tasks": [],
   "recent_changes": [
     {
-      "timestamp": "2026-03-30T19:42:00Z",
-      "type": "documentation",
-      "description": "Created .brain folder with brain.json and session.json",
-      "files": [".brain/brain.json", ".brain/session.json"]
+      "timestamp": "2026-12-08T13:12:00Z",
+      "type": "feature",
+      "description": "Implemented Phase 04: added btnBus40 to activity_car.xml, wired overlay/notification ActivityResultLaunchers and safe FGS/ACTION_REFRESH launch in CarActivity.kt (leaving Bus40OverlayService running across handleDestroy), updated STRUCTURE.md, and verified with 6 passing tests in CarActivityBus40IntegrationTest.",
+      "files": [
+        "app/src/main/res/layout/activity_car.xml",
+        "app/src/main/java/com/skul9x/locateshare/CarActivity.kt",
+        "STRUCTURE.md",
+        "app/src/test/java/com/skul9x/locateshare/CarActivityBus40IntegrationTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-08T13:08:00Z",
+      "type": "feature",
+      "description": "Implemented Phase 03: added lifecycle-service:2.6.2, declared SYSTEM_ALERT_WINDOW/FOREGROUND_SERVICE/FOREGROUND_SERVICE_SPECIAL_USE/POST_NOTIFICATIONS and specialUse service in AndroidManifest.xml, created OverlayPermissionHelper and Bus40OverlayService with WindowManager drag/orientation clamping and OverlayUiPresentation mapper, verified with 4 passing tests in Bus40OverlayServiceAndManifestTest.",
+      "files": [
+        "app/build.gradle.kts",
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/com/skul9x/locateshare/bus/OverlayPermissionHelper.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/Bus40OverlayService.kt",
+        "app/src/test/java/com/skul9x/locateshare/bus/Bus40OverlayServiceAndManifestTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-08T13:04:30Z",
+      "type": "feature",
+      "description": "Implemented Phase 02 BusOverlayController (20s StateFlow polling engine), OverlayDragClampHelper (touchSlop & bounds clamping), floating card layout/drawables/strings, and 7 passing JVM unit tests.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/bus/BusOverlayController.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/OverlayDragClampHelper.kt",
+        "app/src/main/res/drawable/bg_floating_bus_card.xml",
+        "app/src/main/res/drawable/ic_bus.xml",
+        "app/src/main/res/drawable/ic_refresh.xml",
+        "app/src/main/res/drawable/ic_close.xml",
+        "app/src/main/res/layout/view_floating_bus40.xml",
+        "app/src/main/res/values/strings.xml",
+        "app/src/test/java/com/skul9x/locateshare/bus/BusOverlayEngineAndLayoutTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-08T13:02:00Z",
+      "type": "feature",
+      "description": "Implemented Phase 01 TimBus domain models, polymorphic Gson parser, Route 40 strict matcher, Vietnamese formatters, and primary/fallback OkHttp client with 11 passing JVM unit tests.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/bus/TimBusModels.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/TimBusParser.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/TimBusClient.kt",
+        "app/src/test/java/com/skul9x/locateshare/bus/TimBusClientAndParserTest.kt"
+      ]
     }
   ],
   "decisions_made": [
-    { "decision": "Using .brain for eternal context", "reason": "Follow AWF save-brain workflow" }
+    {
+      "decision": "Promote Bus40OverlayService to foreground immediately in onStartCommand before checking canDrawOverlays",
+      "reason": "Prevents ForegroundServiceDidNotStartInTimeException on Android 8+ when started via startForegroundService and overlay permission is missing."
+    },
+    {
+      "decision": "Extract OverlayUiPresentation data class and Bus40OverlayService.toPresentation(state) pure-JVM mapper",
+      "reason": "Allows full unit testing of all 5 BusUiState formatting variants and < 1000m highlight color on JVM without View inflation or Robolectric."
+    },
+    {
+      "decision": "Synchronize startPolling/refreshNow/stop on a lock in BusOverlayController and rethrow CancellationException",
+      "reason": "Prevents duplicate concurrent polling loops when UI refresh clicks race with service lifecycle calls and preserves structured coroutine cancellation."
+    },
+    {
+      "decision": "Keep OverlayDragClampHelper pure JVM with explicit screen/view dimensions and touchSlopPx",
+      "reason": "Enables deterministic unit testing of tap-vs-drag disambiguation and portrait/landscape boundary clamping without Robolectric."
+    },
+    {
+      "decision": "Use 36dp x 36dp ImageButtons with ?attr/selectableItemBackgroundBorderless and app:tint inside 260dp dark card",
+      "reason": "Satisfies Phase 02 tap target size constraints on car displays while staying compact and minSdk 24 compatible."
+    },
+    {
+      "decision": "Make POST_NOTIFICATIONS request non-blocking and always re-check overlayPermissionChecker on StartActivityForResult return in CarActivity",
+      "reason": "Android 11+ ACTION_MANAGE_OVERLAY_PERMISSION can return RESULT_CANCELED when granted, and notification denial on Android 13+ should not block the floating Bus 40 overlay."
+    }
   ]
 }

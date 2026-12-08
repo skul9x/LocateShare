@@ -6,16 +6,16 @@
   "project": {
     "name": "LocateShare",
     "type": "Android App + PHP Backend",
-    "status": "Discovery / Analysis"
+    "status": "Active Development"
   },
   "tech_stack": {
-    "frontend": "Kotlin (Android), Retrofit, OkHttp",
-    "backend": "PHP, Tailwind CSS (Web UI)",
-    "database": "File-based (location.txt stores JSON: url, name, updated)",
-    "mobile_ui": "View-based (Activity)"
+    "frontend": "Kotlin (Android), Retrofit 2.9.0, OkHttp 4.12.0, Gson 2.8.5, Coroutines 1.7.3, Lifecycle Service 2.6.2",
+    "backend": "PHP, Tailwind CSS (Web UI) + Supabase REST API + TimBus HTTP API",
+    "database": "Supabase (current_location, favorite_locations) + legacy file-based location.txt",
+    "mobile_ui": "View-based (Activity & WindowManager Floating Overlay)"
   },
   "database_schema": {
-    "summary": "Dữ liệu được lưu trong file `location.txt` dưới định dạng JSON.",
+    "summary": "Dữ liệu được lưu trong file `location.txt` dưới định dạng JSON và trên Supabase (`current_location`, `favorite_locations`).",
     "tables": [
       {
         "name": "location.txt",
@@ -38,25 +38,56 @@
       "path": "GET /index.php",
       "method": "GET",
       "explained": "Lấy thông tin địa điểm cuối cùng được lưu để hiển thị hoặc mở bản đồ."
+    },
+    {
+      "path": "POST http://timbus.vn/Engine/Business/Vehicle/action.ashx?act=partremained",
+      "method": "POST",
+      "params": "act=partremained&State=true&StationID=1816&FleetOver=",
+      "explained": "TimBus Primary endpoint lấy danh sách xe buýt sắp tới trạm (Aeon Mall Long Biên - 1816)."
+    },
+    {
+      "path": "POST http://timbus.vn/Engine/Business/action.ashx?act=partremained",
+      "method": "POST",
+      "params": "act=partremained&State=true&StationID=1816&FleetOver=",
+      "explained": "TimBus Fallback endpoint khi Primary endpoint gặp lỗi mạng hoặc HTTP non-2xx."
     }
   ],
   "business_rules": [
     "URL gửi lên phải là link Google Maps hợp lệ.",
-    "Hệ thống hỗ trợ cơ chế bypass bot protection của hosting miễn phí bằng Cookie."
+    "Hệ thống hỗ trợ cơ chế bypass bot protection của hosting miễn phí bằng Cookie.",
+    "TimBus Route 40 filter chấp nhận '40' và biến thể chữ/ký tự phân cách ('40CT', '40-CT', '40_ct', '40A', '40B', '40 CT'), loại trừ số mở rộng ('400', '140', '04', '40-1').",
+    "Tuyến 40 nghỉ hoạt động từ 21:30 đến 05:00 giờ địa phương."
   ],
   "features": [
     "Phone Mode: Chia sẻ từ Maps vào App để gửi lên server.",
     "Car Mode: Tự động tải địa điểm và mở app bản đồ khi có thay đổi.",
     "Web Dashboard: Xem và cập nhật link thủ công qua trình duyệt.",
-    "InfinityFree Support: Tự động chạy WebView ẩn để lấy cookie __test."
+    "InfinityFree Support: Tự động chạy WebView ẩn để lấy cookie __test.",
+    "Floating Bus 40 Tracker (Phase 01 Completed): Pure-JVM TimBus models, polymorphic Gson parser, Route 40 strict filter, Vietnamese formatters, và OkHttp client với primary/fallback failover.",
+    "Floating Bus 40 Tracker (Phase 02 Completed): BusOverlayController (20s StateFlow polling loop), OverlayDragClampHelper (touchSlop tap-vs-drag & screen bounds clamping), và dark-mode floating overlay XML/drawables.",
+    "Floating Bus 40 Tracker (Phase 03 Completed): Bus40OverlayService (LifecycleService + specialUse FGS), OverlayPermissionHelper (API 24-35 window/FGS/notification checks), WindowManager drag/orientation clamping, và OverlayUiPresentation pure-JVM mapper.",
+    "Floating Bus 40 Tracker (Phase 04 Completed): CarActivity & activity_car.xml Bus 40 trigger button (btnBus40), ActivityResultLauncher cho SYSTEM_ALERT_WINDOW & POST_NOTIFICATIONS, safe ContextCompat.startForegroundService với try/catch (Android 15), ACTION_REFRESH khi đang mở, overlay persistence qua handleDestroy(), và cập nhật STRUCTURE.md."
   ],
   "knowledge_items": {
     "patterns": [
       "Hybrid PHP/Android architecture",
-      "WebView hidden cookie injection"
+      "WebView hidden cookie injection",
+      "Polymorphic Gson JsonParser().parse() DOM traversal for mixed string/number fields",
+      "Injectable TimBusHttpTransport interface for zero-network JVM unit testing",
+      "Primary/fallback URL failover preserving coroutine CancellationException propagation",
+      "Synchronized coroutine polling loop in BusOverlayController with injectable time providers and StandardTestDispatcher virtual-time testing",
+      "Pure-JVM OverlayDragClampHelper separating WindowManager drag math & bounds clamping from Android View/Service",
+      "Android 14/15 specialUse Foreground Service (ServiceCompat.startForeground + PROPERTY_SPECIAL_USE_FGS_SUBTYPE) with pure-JVM OverlayUiPresentation mapper",
+      "ActivityResultContracts.StartActivityForResult() for ACTION_MANAGE_OVERLAY_PERMISSION always re-checking Settings.canDrawOverlays() instead of resultCode, with injectable CarActivity seams for pure-JVM testing"
     ],
     "gotchas": [
-      "Hosting miễn phí thường có JavaScript Challenge yêu cầu cookie."
+      "Hosting miễn phí thường có JavaScript Challenge yêu cầu cookie.",
+      "com.squareup.retrofit2:converter-gson:2.9.0 pulls Gson 2.8.5 where static JsonParser.parseString() does not exist — use JsonParser().parse() instead.",
+      "Gson LazilyParsedNumber.asLong throws NumberFormatException on decimal values like 45.7 — parse via asString.toLongOrNull() with fallback to asDouble.toLong().",
+      "In kotlinx-coroutines-test 1.7.3 with infinite polling loops, never call advanceUntilIdle(); use advanceTimeBy() + runCurrent() and call controller.stop() at the end.",
+      "ANDROID_HOME=/home/skul9x/Android/Sdk is required when running ./gradlew in shell if local.properties is absent.",
+      "ACTION_MANAGE_OVERLAY_PERMISSION may return RESULT_CANCELED even when granted on Android 11+; always re-check Settings.canDrawOverlays(context) in the ActivityResult callback.",
+      "On JVM unit tests (Build.VERSION.SDK_INT == 0), ContextCompat.startForegroundService() delegates to Context.startService() instead of Context.startForegroundService(); TestableCarActivity must override both if simulating FGS launch exceptions."
     ]
   }
 }

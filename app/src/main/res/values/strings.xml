@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">LocateShare</string>
+    <string name="bus_overlay_title">Bus 40 • Aeon Mall</string>
+    <string name="bus_overlay_refresh">Làm mới thông tin Bus 40</string>
+    <string name="bus_overlay_close">Đóng cửa sổ Bus 40</string>
+    <string name="bus_overlay_notification_channel_name">Bus 40 Floating Tracker</string>
+    <string name="bus_overlay_notification_title">Bus 40 • Aeon Mall (1816)</string>
+    <string name="bus_overlay_notification_text">Đang hiển thị cửa sổ theo dõi xe buýt</string>
+    <string name="bus_overlay_notification_close">Đóng</string>
 </resources>

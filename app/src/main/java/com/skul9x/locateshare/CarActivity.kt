@@ -1,7 +1,10 @@
 package com.skul9x.locateshare
 
+import android.Manifest
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
@@ -13,15 +16,20 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.skul9x.locateshare.adapter.FavoriteCardAdapter
+import com.skul9x.locateshare.bus.Bus40OverlayService
+import com.skul9x.locateshare.bus.OverlayPermissionHelper
 import com.skul9x.locateshare.network.ApiService
+import com.skul9x.locateshare.network.AppLogger
 import com.skul9x.locateshare.network.FavoriteLocation
 import com.skul9x.locateshare.network.RetrofitClient
 import com.skul9x.locateshare.util.DoubleTapHandler
@@ -60,6 +68,38 @@ open class CarActivity : AppCompatActivity() {
     private val scope: kotlinx.coroutines.CoroutineScope
         get() = coroutineScope ?: lifecycleScope
 
+    internal var overlayPermissionChecker: (Context) -> Boolean = {
+        OverlayPermissionHelper.canDrawOverlays(it)
+    }
+    internal var notificationPermissionChecker: (Context) -> Boolean = { context ->
+        if (OverlayPermissionHelper.needsNotificationPermission()) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+    internal var isBus40OverlayRunning: () -> Boolean = {
+        Bus40OverlayService.isRunning.get()
+    }
+    internal var pendingBus40LaunchAfterPermission: Boolean = false
+
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        // ACTION_MANAGE_OVERLAY_PERMISSION may return RESULT_CANCELED even when granted;
+        // always re-check Settings.canDrawOverlays via overlayPermissionChecker.
+        handleOverlayPermissionResult(overlayPermissionChecker(this))
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Non-blocking: Bus 40 overlay starts regardless of notification permission outcome.
+    }
+
     var hasAutoOpenedWifiOnFailure: Boolean
         get() = connectionGuard.hasAutoOpenedWifiOnFailure
         set(value) {
@@ -90,9 +130,13 @@ open class CarActivity : AppCompatActivity() {
         val btnFavorites = findViewById<Button>(R.id.btnFavorites)
         val btnSettings = findViewById<ImageButton>(R.id.btnSettings)
         val btnWifiSettings = findViewById<ImageButton>(R.id.btnWifiSettings)
+        val btnBus40 = findViewById<ImageButton>(R.id.btnBus40)
 
         // Back
         btnBack.setOnClickListener { finish() }
+
+        // Bus 40 Floating Tracker
+        btnBus40?.setOnClickListener { onBus40ButtonClicked() }
 
         // Wi-Fi Settings
         btnWifiSettings.setOnClickListener { openWifiSettings() }
@@ -161,6 +205,82 @@ open class CarActivity : AppCompatActivity() {
         favoritesDoubleTapHandler?.cancelPending()
         currentFavoritesDialog?.dismiss()
         currentFavoritesDialog = null
+    }
+
+    internal fun onBus40ButtonClicked() {
+        if (isBus40OverlayRunning()) {
+            refreshRunningBus40Overlay()
+            showSafeToast("Cửa sổ Bus 40 đang mở — đã làm mới")
+            return
+        }
+
+        if (overlayPermissionChecker(this)) {
+            requestNotificationPermissionIfNeeded()
+            startBus40OverlayService()
+        } else {
+            pendingBus40LaunchAfterPermission = true
+            showSafeToast(
+                "Vui lòng bật quyền 'Hiển thị trên ứng dụng khác' cho LocateShare",
+                Toast.LENGTH_LONG
+            )
+            launchOverlayPermissionSettings()
+        }
+    }
+
+    internal fun handleOverlayPermissionResult(granted: Boolean) {
+        if (!pendingBus40LaunchAfterPermission) return
+        pendingBus40LaunchAfterPermission = false
+        if (granted) {
+            requestNotificationPermissionIfNeeded()
+            startBus40OverlayService()
+        } else {
+            showSafeToast("Chưa cấp quyền hiển thị cửa sổ nổi")
+        }
+    }
+
+    internal open fun requestNotificationPermissionIfNeeded() {
+        if (OverlayPermissionHelper.needsNotificationPermission() && !notificationPermissionChecker(this)) {
+            try {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } catch (_: Exception) {
+                // Non-blocking: notification permission prompt failure must not block overlay.
+            }
+        }
+    }
+
+    internal open fun launchOverlayPermissionSettings() {
+        try {
+            overlayPermissionLauncher.launch(
+                OverlayPermissionHelper.createOverlayPermissionIntent(packageName)
+            )
+        } catch (e: Exception) {
+            pendingBus40LaunchAfterPermission = false
+            AppLogger.log("Overlay settings launch failed: ${e.message}")
+            showSafeToast("Không thể mở cài đặt quyền cửa sổ nổi")
+        }
+    }
+
+    internal open fun startBus40OverlayService() {
+        try {
+            ContextCompat.startForegroundService(this, Bus40OverlayService.createStartIntent(this))
+        } catch (e: Exception) {
+            AppLogger.log("Bus40Overlay start failed: ${e.message}")
+            showSafeToast("Không thể mở cửa sổ nổi: ${e.message}")
+        }
+    }
+
+    internal open fun refreshRunningBus40Overlay() {
+        try {
+            startService(Bus40OverlayService.createRefreshIntent(this))
+        } catch (e: Exception) {
+            AppLogger.log("Bus40Overlay refresh failed: ${e.message}")
+        }
+    }
+
+    private fun showSafeToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+        try {
+            Toast.makeText(this, message, duration)?.show()
+        } catch (_: Throwable) {}
     }
 
     open fun fetchCurrentLocation(isManualReload: Boolean = false) {

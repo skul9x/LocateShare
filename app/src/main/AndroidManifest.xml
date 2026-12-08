@@ -4,6 +4,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -45,6 +49,15 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="LocateShare: Cài đặt" />
+
+        <service
+            android:name=".bus.Bus40OverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Displays a user-initiated persistent floating window tracking live Bus 40 arrival distance and ETA at Aeon Mall Long Bien station (1816) over navigation apps until dismissed by the user." />
+        </service>
     </application>
 
 </manifest>

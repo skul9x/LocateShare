@@ -30,9 +30,23 @@
         android:textStyle="bold"
         android:textColor="#FFFFFF"
         android:layout_marginEnd="8dp"
-        app:layout_constraintEnd_toStartOf="@id/btnWifiSettings"
+        app:layout_constraintEnd_toStartOf="@id/btnBus40"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"/>
+
+    <!-- Top Right: Bus 40 Floating Tracker Button -->
+    <ImageButton
+        android:id="@+id/btnBus40"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_bus"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:tint="#FFC107"
+        android:contentDescription="Kiểm tra Bus 40 - Aeon Mall"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintEnd_toStartOf="@id/btnWifiSettings"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/btnBack" />
 
     <!-- Top Right: Wi-Fi Settings Button -->
     <ImageButton
