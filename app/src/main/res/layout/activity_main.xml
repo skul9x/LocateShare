@@ -1,105 +1,364 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootMainScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@drawable/gradient_background">
+    android:background="@color/amoled_background"
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
     <LinearLayout
+        android:id="@+id/mainContentContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center"
-        android:padding="32dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Upper Glanceable Area: Compact Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="LocateShare"
-            android:textSize="40sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
             android:layout_marginBottom="16dp"
-            android:shadowColor="#000000"
-            android:shadowDx="2"
-            android:shadowDy="2"
-            android:shadowRadius="4"/>
+            android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Powered by Supabase ⚡"
-            android:textSize="14sp"
-            android:textColor="#AAAAAA"
-            android:layout_marginBottom="48dp" />
-
-        <Button
-            android:id="@+id/btnPhoneMode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="📱 Chế độ Điện Thoại (Gửi)"
-            android:padding="16dp"
-            android:textSize="18sp"
-            android:background="@drawable/rounded_button"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="24dp"/>
-
-        <Button
-            android:id="@+id/btnCarMode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="🚗 Chế độ Xe Hơi (Nhận)"
-            android:padding="16dp"
-            android:textSize="18sp"
-            android:background="@drawable/rounded_button"
-            android:textColor="#FFFFFF"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Tự động mở chế độ:"
-            android:textColor="#FFFFFF"
-            android:layout_marginTop="24dp"/>
-
-        <RadioGroup
-            android:id="@+id/rgDefaultMode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center">
-
-            <RadioButton
-                android:id="@+id/rbNone"
+            <TextView
+                android:id="@+id/tvAppTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Không"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="16dp"/>
+                android:text="@string/app_name"
+                android:textColor="@color/amoled_text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
 
-            <RadioButton
-                android:id="@+id/rbPhone"
+            <TextView
+                android:id="@+id/tvAppSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Điện thoại"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="16dp"/>
+                android:layout_marginTop="2dp"
+                android:text="@string/main_header_subtitle"
+                android:textColor="@color/amoled_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
 
-            <RadioButton
-                android:id="@+id/rbCar"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Xe hơi"
-                android:textColor="#FFFFFF"/>
-        </RadioGroup>
-
-        <Button
-            android:id="@+id/btnViewLogs"
-            android:layout_width="wrap_content"
+        <!-- Upper Glanceable Area: Bus 40 Quick Status Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardBus40Status"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Xem Logs (Báo lỗi)"
-            android:layout_marginTop="48dp"
-            android:backgroundTint="#FF5722"
-            android:textColor="#FFFFFF"/>
+            app:cardBackgroundColor="@color/amoled_surface_container"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/amoled_outline"
+            app:strokeWidth="1dp">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/viewBus40StatusDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_status_dot_inactive"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/tvBus40StatusBadge"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/main_bus40_status_off"
+                        android:textColor="@color/amoled_text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.08"
+                        android:text="@string/main_bus40_card_label"
+                        android:textColor="@color/bus_amber"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvBus40SelectedStation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Aeon Mall Long Biên — 1816"
+                    android:textColor="@color/amoled_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/main_bus40_station_hint"
+                    android:textColor="@color/amoled_text_muted"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupBus40Station"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:chipSpacingHorizontal="10dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipStationBvK"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/bus_station_bvk_cd"
+                        android:minHeight="48dp"
+                        android:text="@string/main_station_bvk_chip"
+                        android:textColor="@color/text_chip_station_selector"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/bg_chip_station_selector"
+                        app:chipCornerRadius="12dp"
+                        app:chipMinHeight="48dp"
+                        app:chipMinTouchTargetSize="48dp"
+                        app:chipStrokeColor="@color/stroke_chip_station_selector"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipStationAeon"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/bus_station_aeon_cd"
+                        android:minHeight="48dp"
+                        android:text="@string/main_station_aeon_chip"
+                        android:textColor="@color/text_chip_station_selector"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/bg_chip_station_selector"
+                        app:chipCornerRadius="12dp"
+                        app:chipMinHeight="48dp"
+                        app:chipMinTouchTargetSize="48dp"
+                        app:chipStrokeColor="@color/stroke_chip_station_selector"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Flexible Spacer pushing primary actions into the lower thumb-zone -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="20dp" />
+
+        <!-- Lower Thumb-Reachable Zone: Primary Actions -->
+        <LinearLayout
+            android:id="@+id/thumbZoneActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLaunchBus40"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/main_bus40_launch_cd"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:text="@string/main_bus40_launch_text"
+                android:textAllCaps="false"
+                android:textColor="@color/bus_on_amber"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/bus_amber"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_bus"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconTint="@color/bus_on_amber" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPhoneMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/main_phone_mode_cd"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:text="@string/main_phone_mode_text"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_on_primary_container"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/brand_primary_container"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_phone_send"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconTint="@color/brand_on_primary_container" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCarMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:contentDescription="@string/main_car_mode_cd"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="56dp"
+                android:text="@string/main_car_mode_text"
+                android:textAllCaps="false"
+                android:textColor="@color/amoled_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/amoled_surface_container_high"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_car_mode"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconTint="@color/amoled_text_primary"
+                app:strokeColor="@color/amoled_outline"
+                app:strokeWidth="1dp" />
+
+            <!-- Auto-launch Mode Segmented Selector -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/main_auto_launch_label"
+                android:textColor="@color/amoled_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleDefaultMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeNone"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/main_mode_none_cd"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/main_mode_none"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_segmented_selector"
+                    android:textSize="13sp"
+                    app:backgroundTint="@color/bg_segmented_selector"
+                    app:strokeColor="@color/amoled_outline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModePhone"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/main_mode_phone_cd"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/main_mode_phone"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_segmented_selector"
+                    android:textSize="13sp"
+                    app:backgroundTint="@color/bg_segmented_selector"
+                    app:strokeColor="@color/amoled_outline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeCar"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/main_mode_car_cd"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/main_mode_car"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_segmented_selector"
+                    android:textSize="13sp"
+                    app:backgroundTint="@color/bg_segmented_selector"
+                    app:strokeColor="@color/amoled_outline" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Utility Shortcuts Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenSettings"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/main_open_settings_cd"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/main_open_settings"
+                    android:textAllCaps="false"
+                    android:textColor="@color/amoled_text_primary"
+                    android:textSize="14sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_settings"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconTint="@color/amoled_text_secondary"
+                    app:strokeColor="@color/amoled_outline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewLogs"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/main_view_logs_cd"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/main_view_logs"
+                    android:textAllCaps="false"
+                    android:textColor="@color/amoled_text_primary"
+                    android:textSize="14sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_logs"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconTint="@color/amoled_text_secondary"
+                    app:strokeColor="@color/amoled_outline" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

@@ -1,21 +1,112 @@
 {
-  "updated_at": "2026-12-08T13:12:00Z",
+  "updated_at": "2026-12-23T02:00:49Z",
   "working_on": {
-    "feature": "Floating Bus 40 Tracker Overlay",
-    "task": "Completed Phase 04: CarActivity Integration, Permission UX & Documentation",
-    "status": "completed_phase_04",
+    "feature": "LocateShare v2 (Mobile + Bus 40 Dual Stations + Supabase Performance)",
+    "task": "Completed Phase 05: Settings UX Upgrade & Documentation (LocateShare v2 Complete)",
+    "status": "completed_phase_05",
     "files": [
-      "app/src/main/res/layout/activity_car.xml",
-      "app/src/main/java/com/skul9x/locateshare/CarActivity.kt",
+      "app/src/main/java/com/skul9x/locateshare/util/FavoriteFormValidator.kt",
+      "app/src/main/java/com/skul9x/locateshare/util/BatteryOptimizationHelper.kt",
+      "app/src/main/res/drawable/ic_battery_saver.xml",
+      "app/src/main/res/values/strings.xml",
+      "app/src/main/res/layout/activity_settings.xml",
+      "app/src/main/res/layout-land/activity_settings.xml",
+      "app/src/main/res/layout/item_favorite.xml",
+      "app/src/main/res/layout/dialog_edit_favorite.xml",
+      "app/src/main/java/com/skul9x/locateshare/adapter/FavoriteAdapter.kt",
+      "app/src/main/java/com/skul9x/locateshare/SettingsActivity.kt",
       "STRUCTURE.md",
-      "app/src/test/java/com/skul9x/locateshare/CarActivityBus40IntegrationTest.kt",
-      "plans/261208-1951-floating-bus40-tracker/phase-04-car-activity-integration.md",
-      "plans/261208-1951-floating-bus40-tracker/plan.md"
+      "CHANGELOG.md",
+      "app/src/test/java/com/skul9x/locateshare/SettingsUxAndInsetsTest.kt",
+      "plans/261223-0812-locateshare-v2-mobile-bus40-supabase/phase-05-settings-ux-upgrade-and-docs.md",
+      "plans/261223-0812-locateshare-v2-mobile-bus40-supabase/plan.md"
     ],
-    "notes": "All 6 JVM unit tests in CarActivityBus40IntegrationTest passed (0 failures, 0 skipped). Floating Bus 40 Tracker plan (Phases 01-04) is complete."
+    "notes": "All 4 JVM unit tests in SettingsUxAndInsetsTest passed (0 failures, 0 errors, 0 skipped). Phase 05 and LocateShare v2 plan completed."
   },
   "pending_tasks": [],
   "recent_changes": [
+    {
+      "timestamp": "2026-12-23T02:00:49Z",
+      "type": "feature",
+      "description": "Implemented LocateShare v2 Phase 05: added pure-JVM FavoriteFormValidator and testable BatteryOptimizationHelper (API 23+ ignore battery settings -> app details -> general settings fallback without restricted permissions), ic_battery_saver.xml and Settings strings, upgraded portrait & landscape activity_settings.xml, item_favorite.xml, and dialog_edit_favorite.xml to Material 3 AMOLED Dark while preserving all legacy root attributes/IDs/rvFavorites.isNestedScrollingEnabled = false, added FavoriteAdapter.setActionsEnabled(Boolean), upgraded SettingsActivity with edge-to-edge/IME insets (WindowInsetsCompat.CONSUMED), TextInputLayout inline validation, one-tap clipboard paste, LinearProgressIndicator loading state, empty state, duplicate-mutation guard, and MaterialAlertDialogBuilder edit/delete dialogs; synced STRUCTURE.md & CHANGELOG.md with all v2 components and all 5 comprehensive test suites. Verified with 4 passing tests in SettingsUxAndInsetsTest.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/util/FavoriteFormValidator.kt",
+        "app/src/main/java/com/skul9x/locateshare/util/BatteryOptimizationHelper.kt",
+        "app/src/main/res/drawable/ic_battery_saver.xml",
+        "app/src/main/res/values/strings.xml",
+        "app/src/main/res/layout/activity_settings.xml",
+        "app/src/main/res/layout-land/activity_settings.xml",
+        "app/src/main/res/layout/item_favorite.xml",
+        "app/src/main/res/layout/dialog_edit_favorite.xml",
+        "app/src/main/java/com/skul9x/locateshare/adapter/FavoriteAdapter.kt",
+        "app/src/main/java/com/skul9x/locateshare/SettingsActivity.kt",
+        "STRUCTURE.md",
+        "CHANGELOG.md",
+        "app/src/test/java/com/skul9x/locateshare/SettingsUxAndInsetsTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T01:55:00Z",
+      "type": "feature",
+      "description": "Implemented LocateShare v2 Phase 04: unified Material 3 AMOLED Dark theme tokens & Theme.Material3.Dark.NoActionBar (preserving Theme.LocateShare.FloatingDialog), Android 15 edge-to-edge (enableEdgeToEdge + SystemBarStyle.dark + systemBars/displayCutout/ime insets), vector icons/status dots/color selectors, pure-JVM MapsUrlHelper for URL extraction/validation/clipboard normalization, redesigned thumb-zone MainActivity with live Bus 40 status card, BV K (176) / Aeon (1816) chips, MaterialButtonToggleGroup auto-launch preserving LocateSharePrefs/default_mode, Settings & Logs shortcuts, and dual-flow dark AMOLED PhoneActivity (no #F5F5F5 flash, manual paste-and-send workspace, AtomicBoolean duplicate-submit guard, shared Bus40OverlayLauncher). Verified with 5 passing tests in MobileMainAndPhoneUiTest.",
+      "files": [
+        "app/src/main/res/values/colors.xml",
+        "app/src/main/res/values/themes.xml",
+        "app/src/main/res/values-night/themes.xml",
+        "app/src/main/res/values/strings.xml",
+        "app/src/main/java/com/skul9x/locateshare/util/MapsUrlHelper.kt",
+        "app/src/main/res/layout/activity_main.xml",
+        "app/src/main/java/com/skul9x/locateshare/MainActivity.kt",
+        "app/src/main/res/layout/activity_phone.xml",
+        "app/src/main/java/com/skul9x/locateshare/PhoneActivity.kt",
+        "app/src/test/java/com/skul9x/locateshare/MobileMainAndPhoneUiTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T01:48:00Z",
+      "type": "feature",
+      "description": "Implemented LocateShare v2 Phase 03: added pure-JVM OverlayExclusionRect & computeGestureExclusionRect (<=200dp floor cap), Bus40OverlayPreferences (per-orientation coordinates & station persistence via Bus40KeyValueStore), shared Bus40OverlayLauncher/AndroidBus40OverlayHost adopted by CarActivity, companion pill/switcher drawables & strings, updated view_floating_bus40.xml (preserving all 11 legacy IDs/attributes), updated AndroidManifest.xml PROPERTY_SPECIAL_USE_FGS_SUBTYPE for stations 176 & 1816, and upgraded Bus40OverlayService with real WindowMetrics insets, SHORT_EDGES cutout mode, dual-station switching, Compact Pill toggle, 120Hz ValueAnimator magnetic edge snap, bounded gesture exclusion rects, and observable StateFlow state. Verified with 4 passing tests in OnePlus13ROverlayAndLauncherTest.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/bus/OverlayDragClampHelper.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/Bus40OverlayPreferences.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/Bus40OverlayLauncher.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/Bus40OverlayService.kt",
+        "app/src/main/java/com/skul9x/locateshare/CarActivity.kt",
+        "app/src/main/res/layout/view_floating_bus40.xml",
+        "app/src/main/res/values/strings.xml",
+        "app/src/main/AndroidManifest.xml",
+        "app/src/test/java/com/skul9x/locateshare/bus/OnePlus13ROverlayAndLauncherTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T01:36:00Z",
+      "type": "feature",
+      "description": "Implemented LocateShare v2 Phase 02: added BusStation catalog (BV_K 176 & AEON_MALL 1816 with safe fallback), station-tagged BusUiState with backward-compatible Loading sealed class + companion object, TimBusParser.formatCompactEta, race-safe BusOverlayController.switchStation() with Job cancellation + generation counter, dynamic OverlayUiPresentation with compactPillText and station titles, and OverlayDragClampHelper asymmetric OverlaySafeInsets clamping, magnetic edge-snap math, and responsive portrait/landscape width computation. Verified with 7 passing tests in Bus40DualStationAndGeometryTest.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/bus/TimBusModels.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/TimBusParser.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/BusOverlayController.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/Bus40OverlayService.kt",
+        "app/src/main/java/com/skul9x/locateshare/bus/OverlayDragClampHelper.kt",
+        "app/src/test/java/com/skul9x/locateshare/bus/Bus40DualStationAndGeometryTest.kt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T01:29:00Z",
+      "type": "performance",
+      "description": "Implemented LocateShare v2 Phase 01: explicit PostgREST select projections and Prefer: return=minimal mutations with Response<Unit>.ensureSuccessful(), thread-safe RetrofitClient singleton with bounded 5s/6s/10s timeouts and shared auth-free OkHttp pool with LocationParser, bounded synchronized AppLogger (200 entries), generation-guarded FavoritesCache with singleflight mutex coalescing, CarActivity in-flight fetch guard, SettingsActivity FavoritesMutationGuard and FavoritesLocalSync, removed redundant withContext(Dispatchers.IO) around Retrofit suspend calls, updated CarActivityFloatingCardPopupTest and SupabaseIntegrationTest for Response<Unit>, and verified with 8 passing tests in SupabasePerformanceAndReliabilityTest.",
+      "files": [
+        "app/src/main/java/com/skul9x/locateshare/network/ApiService.kt",
+        "app/src/main/java/com/skul9x/locateshare/network/FavoritesCache.kt",
+        "app/src/main/java/com/skul9x/locateshare/util/LocationParser.kt",
+        "app/src/main/java/com/skul9x/locateshare/CarActivity.kt",
+        "app/src/main/java/com/skul9x/locateshare/PhoneActivity.kt",
+        "app/src/main/java/com/skul9x/locateshare/SettingsActivity.kt",
+        "app/src/test/java/com/skul9x/locateshare/CarActivityFloatingCardPopupTest.kt",
+        "app/src/test/java/com/skul9x/locateshare/network/SupabaseIntegrationTest.kt",
+        "app/src/test/java/com/skul9x/locateshare/network/SupabasePerformanceAndReliabilityTest.kt"
+      ]
+    },
     {
       "timestamp": "2026-12-08T13:12:00Z",
       "type": "feature",
@@ -91,6 +182,58 @@
     {
       "decision": "Make POST_NOTIFICATIONS request non-blocking and always re-check overlayPermissionChecker on StartActivityForResult return in CarActivity",
       "reason": "Android 11+ ACTION_MANAGE_OVERLAY_PERMISSION can return RESULT_CANCELED when granted, and notification denial on Android 13+ should not block the floating Bus 40 overlay."
+    },
+    {
+      "decision": "Separate RetrofitClient.baseOkHttpClient (auth-free) from supabaseOkHttpClient and derive LocationParser.client from baseOkHttpClient",
+      "reason": "Shares ConnectionPool and Dispatcher across Supabase and Google Maps redirect resolution without leaking Supabase API credentials to external hosts."
+    },
+    {
+      "decision": "Use Response<Unit> with Prefer: return=minimal and explicit ensureSuccessful() extension for all PostgREST mutations",
+      "reason": "Avoids unused return=representation payloads, guarantees errorBody closure across success and error paths, and preserves HttpException behavior on non-2xx responses in Retrofit 2.9.0."
+    },
+    {
+      "decision": "Reload favorites once only after addFavorite in SettingsActivity while syncing update, delete, and toggleStar locally via FavoritesLocalSync",
+      "reason": "Newly inserted rows need server-assigned id and created_at, whereas update/delete/toggleStar can update the local list deterministically with zero redundant GET round-trips."
+    },
+    {
+      "decision": "Model BusUiState.Loading as a sealed class with companion object : Loading(BusStation.DEFAULT) and invoke() factories instead of replacing data object with a plain data class",
+      "reason": "Preserves 100% source compatibility with existing v1 tests referencing bare BusUiState.Loading while enabling station-tagged Loading(station) emissions."
+    },
+    {
+      "decision": "Combine coroutine Job cancellation with a lock-guarded requestGeneration counter in BusOverlayController",
+      "reason": "Guarantees stale in-flight or non-cooperative responses can never overwrite the active station UI state during rapid switches."
+    },
+    {
+      "decision": "Use ValueAnimator with PathInterpolator(0.22f, 1f, 0.36f, 1f) instead of adding androidx.dynamicanimation dependency",
+      "reason": "Syncs natively to Choreographer at 120Hz with a single WindowManager.updateViewLayout per frame while adding zero new Gradle dependencies."
+    },
+    {
+      "decision": "Keep view_floating_bus40.xml root linear layout width at 260dp and apply portrait width adaptation programmatically",
+      "reason": "Preserves strict XML assertions in BusOverlayEngineAndLayoutTest while still shrinking the expanded card responsively on narrow 19.8:9 mobile portrait displays."
+    },
+    {
+      "decision": "Delegate CarActivity overlay flow through Bus40OverlayLauncher while preserving all existing open/internal test seams",
+      "reason": "Centralizes overlay launch/permission logic for reuse in MainActivity/PhoneActivity (Phase 04) without breaking CarActivityBus40IntegrationTest."
+    },
+    {
+      "decision": "Switch Base.Theme.LocateShare parent to Theme.Material3.Dark.NoActionBar in both values and values-night while keeping Theme.LocateShare.FloatingDialog unchanged",
+      "reason": "Guarantees cohesive AMOLED dark surfaces across mobile activities regardless of OS theme setting and eliminates PhoneActivity's #F5F5F5 light flash while keeping CarActivityFloatingCardPopupTest green."
+    },
+    {
+      "decision": "Create pure-JVM MapsUrlHelper using okhttp3.HttpUrl.toHttpUrlOrNull() with zero Android imports",
+      "reason": "Enables deterministic URL extraction, validation, and clipboard normalization testable on JVM and directly reusable by SettingsActivity in Phase 05."
+    },
+    {
+      "decision": "Guard PhoneActivity submissions with AtomicBoolean isSubmitting and support both btnPasteClipboard and TextInputLayout end icon paste triggers",
+      "reason": "Prevents duplicate concurrent Supabase writes on rapid taps and provides effortless one-handed paste ergonomics on tall 19.8:9 devices."
+    },
+    {
+      "decision": "Keep android:fitsSystemWindows='true' on SettingsActivity XML roots while returning WindowInsetsCompat.CONSUMED from ViewCompat.setOnApplyWindowInsetsListener",
+      "reason": "Preserves strict compatibility with existing Settings XML tests while ensuring dynamic Android 15 systemBars, displayCutout, and IME inset handling without double-padding."
+    },
+    {
+      "decision": "Use standard settings intent fallback chain in BatteryOptimizationHelper without declaring REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "reason": "Maintains Play Store/system compliance and prevents crashes on OxygenOS 15 / ColorOS where specific battery optimization screens may be missing or restricted."
     }
   ]
 }

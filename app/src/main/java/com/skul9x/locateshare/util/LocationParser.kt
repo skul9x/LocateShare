@@ -1,5 +1,7 @@
 package com.skul9x.locateshare.util
 
+import com.skul9x.locateshare.network.RetrofitClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -8,8 +10,8 @@ import java.net.URLDecoder
 
 object LocationParser {
 
-    private val client by lazy {
-        OkHttpClient.Builder()
+    internal val client: OkHttpClient by lazy {
+        RetrofitClient.baseOkHttpClient.newBuilder()
             .followRedirects(false)
             .followSslRedirects(false)
             .build()
@@ -50,6 +52,8 @@ object LocationParser {
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 break

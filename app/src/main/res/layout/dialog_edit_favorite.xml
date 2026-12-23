@@ -1,34 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="8dp">
 
     <TextView
+        android:id="@+id/tvEditDialogTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="✏️ Sửa địa điểm"
+        android:layout_marginBottom="16dp"
+        android:text="@string/settings_edit_dialog_title"
+        android:textColor="@color/amoled_text_primary"
         android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#333333"
-        android:layout_marginBottom="16dp" />
+        android:textStyle="bold" />
 
-    <EditText
-        android:id="@+id/etEditName"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilEditName"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Tên địa điểm"
-        android:inputType="text"
-        android:padding="12dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="8dp"
+        android:hint="@string/settings_name_hint"
+        app:boxBackgroundColor="@color/amoled_surface_container_high"
+        app:boxCornerRadiusBottomEnd="14dp"
+        app:boxCornerRadiusBottomStart="14dp"
+        app:boxCornerRadiusTopEnd="14dp"
+        app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/brand_primary"
+        app:endIconMode="clear_text"
+        app:endIconTint="@color/amoled_text_secondary"
+        app:errorEnabled="true"
+        app:hintTextColor="@color/brand_primary">
 
-    <EditText
-        android:id="@+id/etEditUrl"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etEditName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:minHeight="48dp"
+            android:textColor="@color/amoled_text_primary"
+            android:textColorHint="@color/amoled_text_muted"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilEditUrl"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Link Google Maps"
-        android:inputType="textUri"
-        android:padding="12dp" />
+        android:hint="@string/settings_url_hint"
+        app:boxBackgroundColor="@color/amoled_surface_container_high"
+        app:boxCornerRadiusBottomEnd="14dp"
+        app:boxCornerRadiusBottomStart="14dp"
+        app:boxCornerRadiusTopEnd="14dp"
+        app:boxCornerRadiusTopStart="14dp"
+        app:boxStrokeColor="@color/brand_primary"
+        app:errorEnabled="true"
+        app:hintTextColor="@color/brand_primary">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etEditUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top|start"
+            android:inputType="textUri|textMultiLine"
+            android:maxLines="3"
+            android:minHeight="48dp"
+            android:textColor="@color/amoled_text_primary"
+            android:textColorHint="@color/amoled_text_muted"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
 
 </LinearLayout>

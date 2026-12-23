@@ -21,7 +21,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import okhttp3.ResponseBody
+import retrofit2.Response
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -45,7 +45,7 @@ class CarActivityFloatingCardPopupTest {
         var shouldThrowError: Boolean = false
 
         override suspend fun getCurrentLocation(select: String, id: String): List<CurrentLocation> = emptyList()
-        override suspend fun updateCurrentLocation(id: String, body: UpdateCurrentLocation): ResponseBody = throw NotImplementedError()
+        override suspend fun updateCurrentLocation(id: String, body: UpdateCurrentLocation): Response<Unit> = throw NotImplementedError()
 
         override suspend fun getFavorites(select: String, order: String): List<FavoriteLocation> {
             if (shouldThrowError) throw RuntimeException("Supabase fetch failed")
@@ -57,10 +57,10 @@ class CarActivityFloatingCardPopupTest {
             return starredList
         }
 
-        override suspend fun addFavorite(body: InsertFavorite): ResponseBody = throw NotImplementedError()
-        override suspend fun updateFavorite(id: String, body: UpdateFavorite): ResponseBody = throw NotImplementedError()
-        override suspend fun unstarAll(isStarred: String, body: UpdateStarred): ResponseBody = throw NotImplementedError()
-        override suspend fun deleteFavorite(id: String): ResponseBody = throw NotImplementedError()
+        override suspend fun addFavorite(body: InsertFavorite): Response<Unit> = throw NotImplementedError()
+        override suspend fun updateFavorite(id: String, body: UpdateFavorite): Response<Unit> = throw NotImplementedError()
+        override suspend fun unstarAll(isStarred: String, body: UpdateStarred): Response<Unit> = throw NotImplementedError()
+        override suspend fun deleteFavorite(id: String): Response<Unit> = throw NotImplementedError()
     }
 
     class FakeDialog(context: Context) : Dialog(context) {

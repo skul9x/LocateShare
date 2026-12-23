@@ -1,8 +1,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.LocateShare" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Base application theme: cohesive Material 3 AMOLED Dark -->
+    <style name="Base.Theme.LocateShare" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/amoled_background</item>
+        <item name="android:colorBackground">@color/amoled_background</item>
+        <item name="colorSurface">@color/amoled_surface</item>
+        <item name="colorSurfaceContainer">@color/amoled_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/amoled_surface_container_high</item>
+        <item name="colorOnSurface">@color/amoled_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/amoled_text_secondary</item>
+        <item name="colorOutline">@color/amoled_outline</item>
+        <item name="colorOutlineVariant">@color/amoled_outline_variant</item>
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="colorPrimaryContainer">@color/brand_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
+        <item name="colorSecondary">@color/bus_amber</item>
+        <item name="colorOnSecondary">@color/bus_on_amber</item>
+        <item name="colorSecondaryContainer">@color/bus_amber_container</item>
+        <item name="colorOnSecondaryContainer">@color/bus_on_amber_container</item>
+        <item name="colorError">@color/status_error</item>
     </style>
 
     <style name="Theme.LocateShare" parent="Base.Theme.LocateShare" />

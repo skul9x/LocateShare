@@ -24,7 +24,7 @@ class SupabaseIntegrationTest {
         val updateResponse = api.updateCurrentLocation(
             body = UpdateCurrentLocation(url = testUrl, name = testName)
         )
-        assertTrue("Update should be successful", updateResponse.contentLength() >= 0 || updateResponse.string() != null)
+        assertTrue("Update should be successful", updateResponse.isSuccessful)
 
         // Fetch to verify
         val results = api.getCurrentLocation()
@@ -45,6 +45,7 @@ class SupabaseIntegrationTest {
         
         // Ensure no exception
         val addRes = api.addFavorite(InsertFavorite(name = name, url = url))
+        assertTrue("Add favorite should be successful", addRes.isSuccessful)
         
         // 2. Fetch all and find added
         var favorites = api.getFavorites()

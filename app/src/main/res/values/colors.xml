@@ -2,4 +2,33 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Material 3 AMOLED Dark Palette -->
+    <color name="amoled_background">#FF090B0E</color>
+    <color name="amoled_surface">#FF0D1015</color>
+    <color name="amoled_surface_container">#FF151922</color>
+    <color name="amoled_surface_container_high">#FF1D2330</color>
+    <color name="amoled_outline">#FF2C3445</color>
+    <color name="amoled_outline_variant">#FF232A38</color>
+    <color name="amoled_text_primary">#FFF3F6FA</color>
+    <color name="amoled_text_secondary">#FFA3AEBF</color>
+    <color name="amoled_text_muted">#FF738096</color>
+
+    <!-- Brand & Accents -->
+    <color name="brand_primary">#FF4DA3FF</color>
+    <color name="brand_on_primary">#FF061A30</color>
+    <color name="brand_primary_container">#FF153152</color>
+    <color name="brand_on_primary_container">#FFD3E7FF</color>
+
+    <color name="bus_amber">#FFFFC107</color>
+    <color name="bus_on_amber">#FF141100</color>
+    <color name="bus_amber_container">#FF332704</color>
+    <color name="bus_on_amber_container">#FFFFE082</color>
+
+    <!-- Status -->
+    <color name="status_success">#FF34D399</color>
+    <color name="status_success_container">#FF0D2E23</color>
+    <color name="status_error">#FFF87171</color>
+    <color name="status_error_container">#FF351317</color>
+    <color name="status_offline">#FF64748B</color>
 </resources>

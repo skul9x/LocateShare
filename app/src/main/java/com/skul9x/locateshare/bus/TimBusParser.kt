@@ -176,6 +176,16 @@ object TimBusParser {
     }
 
     /**
+     * Formats ETA concisely for the Compact Pill overlay (`"<1p"` or `"~Np"`).
+     */
+    fun formatCompactEta(etaSeconds: Long?, distanceMeters: Double, speedKmh: Double): String {
+        if (etaSeconds != null && etaSeconds in 1L..30L) {
+            return "<1p"
+        }
+        return "~${computeEtaMinutes(etaSeconds, distanceMeters, speedKmh)}p"
+    }
+
+    /**
      * Returns true during Route 40 off-service hours (`21:30 – 05:00`, local time).
      */
     fun isOffServiceHours(hour: Int, minute: Int): Boolean {

@@ -56,7 +56,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Displays a user-initiated persistent floating window tracking live Bus 40 arrival distance and ETA at Aeon Mall Long Bien station (1816) over navigation apps until dismissed by the user." />
+                android:value="Displays a user-initiated persistent floating window tracking live Bus 40 arrival distance and ETA at BV K Ha Noi (176) and Aeon Mall Long Bien (1816) stations over other apps until dismissed by the user." />
         </service>
     </application>
 

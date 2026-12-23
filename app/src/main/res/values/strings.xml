@@ -7,4 +7,79 @@
     <string name="bus_overlay_notification_title">Bus 40 • Aeon Mall (1816)</string>
     <string name="bus_overlay_notification_text">Đang hiển thị cửa sổ theo dõi xe buýt</string>
     <string name="bus_overlay_notification_close">Đóng</string>
+    <string name="bus_overlay_collapse">Thu gọn cửa sổ Bus 40</string>
+    <string name="bus_overlay_expand">Mở rộng cửa sổ Bus 40</string>
+    <string name="bus_station_bvk_short">BV K</string>
+    <string name="bus_station_aeon_short">Aeon</string>
+    <string name="bus_station_bvk_cd">Chọn trạm BV K Hà Nội (176)</string>
+    <string name="bus_station_aeon_cd">Chọn trạm Aeon Mall Long Biên (1816)</string>
+    <string name="bus_overlay_compact_default">40 • ...</string>
+
+    <!-- MainActivity Material 3 AMOLED Mobile Dashboard -->
+    <string name="main_header_subtitle">Chia sẻ vị trí nhanh • Bus 40 trực tuyến</string>
+    <string name="main_bus40_card_label">FLOATING BUS 40</string>
+    <string name="main_bus40_status_running">Đang chạy</string>
+    <string name="main_bus40_status_off">Đang tắt</string>
+    <string name="main_bus40_station_hint">Chọn trạm nhanh</string>
+    <string name="main_station_bvk_chip">BV K (176)</string>
+    <string name="main_station_aeon_chip">Aeon (1816)</string>
+    <string name="main_bus40_launch_text">Mở Floating Bus 40</string>
+    <string name="main_bus40_refresh_text">Làm mới Bus 40 đang mở</string>
+    <string name="main_bus40_switch_text">Chuyển Bus 40 sang trạm đã chọn</string>
+    <string name="main_bus40_launch_cd">Mở, làm mới hoặc chuyển trạm cửa sổ nổi Bus 40</string>
+    <string name="main_phone_mode_text">Chế độ Điện thoại (Gửi)</string>
+    <string name="main_phone_mode_cd">Mở chế độ điện thoại để dán và gửi link Google Maps đến xe</string>
+    <string name="main_car_mode_text">Chế độ Xe hơi (Nhận)</string>
+    <string name="main_car_mode_cd">Mở chế độ màn hình xe hơi để nhận vị trí</string>
+    <string name="main_auto_launch_label">Tự động mở khi khởi động</string>
+    <string name="main_mode_none">Không</string>
+    <string name="main_mode_phone">Điện thoại</string>
+    <string name="main_mode_car">Xe hơi</string>
+    <string name="main_mode_none_cd">Không tự động mở chế độ nào khi khởi động</string>
+    <string name="main_mode_phone_cd">Tự động mở chế độ điện thoại khi khởi động</string>
+    <string name="main_mode_car_cd">Tự động mở chế độ xe hơi khi khởi động</string>
+    <string name="main_open_settings">Cài đặt</string>
+    <string name="main_open_settings_cd">Mở cài đặt và danh sách địa điểm ưa thích</string>
+    <string name="main_view_logs">Xem Logs</string>
+    <string name="main_view_logs_cd">Xem và sao chép nhật ký lỗi của ứng dụng</string>
+
+    <!-- PhoneActivity Material 3 AMOLED Dual-Flow Workspace -->
+    <string name="phone_title">Gửi đến xe</string>
+    <string name="phone_back">Quay lại</string>
+    <string name="phone_back_cd">Quay lại màn hình chính</string>
+    <string name="phone_open_settings_cd">Mở cài đặt và danh sách địa điểm ưa thích</string>
+    <string name="phone_status_ready">Sẵn sàng gửi địa điểm đến xe</string>
+    <string name="phone_status_detail_ready">Chia sẻ từ Google Maps hoặc dán link thủ công bên dưới</string>
+    <string name="phone_workspace_title">Dán link Google Maps</string>
+    <string name="phone_url_hint">Link Google Maps hoặc nội dung chia sẻ</string>
+    <string name="phone_paste_clipboard">Dán từ Clipboard</string>
+    <string name="phone_paste_clipboard_cd">Dán link Google Maps từ bộ nhớ tạm</string>
+    <string name="phone_place_name_hint">Tên địa điểm (tùy chọn)</string>
+    <string name="phone_send_to_car">Gửi đến xe</string>
+    <string name="phone_send_to_car_cd">Xác thực và gửi địa điểm này đến xe hơi</string>
+    <string name="phone_bus40_launch">Mở Floating Bus 40</string>
+    <string name="phone_bus40_refresh">Làm mới Floating Bus 40</string>
+    <string name="phone_bus40_cd">Mở hoặc làm mới cửa sổ nổi Bus 40</string>
+
+    <!-- SettingsActivity Material 3 AMOLED Upgrade -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_back">Quay lại</string>
+    <string name="settings_back_cd">Quay lại màn hình trước</string>
+    <string name="settings_add_card_title">Thêm địa điểm ưa thích</string>
+    <string name="settings_name_hint">Tên địa điểm (VD: Nhà, Công ty...)</string>
+    <string name="settings_url_hint">Link Google Maps</string>
+    <string name="settings_paste_url">Dán từ Clipboard</string>
+    <string name="settings_paste_url_cd">Dán link Google Maps từ bộ nhớ tạm</string>
+    <string name="settings_add_favorite">Thêm địa điểm</string>
+    <string name="settings_add_favorite_cd">Lưu địa điểm ưa thích mới</string>
+    <string name="settings_favorites_title">Danh sách ưa thích</string>
+    <string name="settings_empty_title">Chưa có địa điểm ưa thích nào</string>
+    <string name="settings_empty_subtitle">Thêm địa điểm ở khung trên hoặc dán link Google Maps để truy cập nhanh trong Chế độ Xe hơi.</string>
+    <string name="settings_battery_title">Ổn định nền cho Floating Bus 40</string>
+    <string name="settings_battery_desc">Trên OxygenOS 15 / Android, hãy chọn Không giới hạn (Unrestricted) hoặc cho phép chạy nền để hệ thống không tắt cửa sổ nổi Bus 40.</string>
+    <string name="settings_battery_status_unrestricted">Đã miễn tối ưu pin — Floating Bus 40 chạy nền ổn định.</string>
+    <string name="settings_battery_button">Mở cài đặt tối ưu pin</string>
+    <string name="settings_battery_button_cd">Mở cài đặt tối ưu pin hệ thống cho LocateShare</string>
+    <string name="settings_battery_open_error">Không thể mở cài đặt pin trên thiết bị này</string>
+    <string name="settings_edit_dialog_title">Sửa địa điểm</string>
 </resources>

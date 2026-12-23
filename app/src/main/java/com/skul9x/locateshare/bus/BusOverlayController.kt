@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +29,7 @@ class BusOverlayController(
     private val client: ITimBusClient,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val pollIntervalMs: Long = POLL_INTERVAL_MS,
-    private val stationId: Int = STATION_AEON_MALL,
+    stationId: Int = STATION_AEON_MALL,
     private val routeFilter: String = ROUTE_40,
     private val localTimeProvider: () -> Pair<Int, Int> = ::defaultVietnamHourMinute,
     private val timeLabelProvider: () -> String = ::defaultVietnamTimeLabel
@@ -52,11 +53,21 @@ class BusOverlayController(
         }
     }
 
-    private val _uiState = MutableStateFlow<BusUiState>(BusUiState.Loading)
+    private val _currentStation = MutableStateFlow(BusStation.fromId(stationId))
+    val currentStation: StateFlow<BusStation> = _currentStation.asStateFlow()
+
+    val activeStation: BusStation
+        get() = _currentStation.value
+
+    val activeStationId: Int
+        get() = _currentStation.value.stationId
+
+    private val _uiState = MutableStateFlow<BusUiState>(BusUiState.Loading(_currentStation.value))
     val uiState: StateFlow<BusUiState> = _uiState.asStateFlow()
 
     private val lock = Any()
     private var pollingJob: Job? = null
+    private var requestGeneration: Long = 0L
 
     /**
      * Starts the polling loop if not already active.
@@ -66,7 +77,8 @@ class BusOverlayController(
             if (pollingJob?.isActive == true) {
                 return
             }
-            pollingJob = launchPollingLoop()
+            val generation = ++requestGeneration
+            pollingJob = launchPollingLoop(_currentStation.value, generation)
         }
     }
 
@@ -77,8 +89,31 @@ class BusOverlayController(
     fun refreshNow() {
         synchronized(lock) {
             pollingJob?.cancel()
-            pollingJob = launchPollingLoop()
+            val generation = ++requestGeneration
+            pollingJob = launchPollingLoop(_currentStation.value, generation)
         }
+    }
+
+    /**
+     * Dynamically switches the active station, canceling any prior in-flight request or delay,
+     * emitting a station-tagged loading state, and restarting the polling interval immediately.
+     */
+    fun switchStation(station: BusStation) {
+        synchronized(lock) {
+            pollingJob?.cancel()
+            val generation = ++requestGeneration
+            _currentStation.value = station
+            _uiState.value = BusUiState.Loading(station)
+            pollingJob = launchPollingLoop(station, generation)
+        }
+    }
+
+    /**
+     * Dynamically switches the active station by ID, falling back to [BusStation.DEFAULT]
+     * for unrecognized IDs.
+     */
+    fun switchStation(stationId: Int) {
+        switchStation(BusStation.fromId(stationId))
     }
 
     /**
@@ -86,54 +121,77 @@ class BusOverlayController(
      */
     fun stop() {
         synchronized(lock) {
+            requestGeneration++
             pollingJob?.cancel()
             pollingJob = null
         }
     }
 
-    private fun launchPollingLoop(): Job {
+    private fun launchPollingLoop(targetStation: BusStation, generation: Long): Job {
         return scope.launch {
             while (currentCoroutineContext().isActive) {
-                fetchOnce()
+                fetchOnce(targetStation, generation)
                 delay(pollIntervalMs)
             }
         }
     }
 
-    private suspend fun fetchOnce() {
+    private suspend fun fetchOnce(targetStation: BusStation, generation: Long) {
         val timestamp = timeLabelProvider()
         val (hour, minute) = localTimeProvider()
         if (TimBusParser.isOffServiceHours(hour, minute)) {
-            _uiState.value = BusUiState.OffServiceHours(timestamp)
+            currentCoroutineContext().ensureActive()
+            emitIfCurrent(
+                generation = generation,
+                targetStation = targetStation,
+                state = BusUiState.OffServiceHours(timestamp, station = targetStation)
+            )
             return
         }
 
         val result = withContext(ioDispatcher) {
-            client.fetchStationVehicles(stationId = stationId, routeFilter = routeFilter)
+            client.fetchStationVehicles(stationId = targetStation.stationId, routeFilter = routeFilter)
         }
+
+        currentCoroutineContext().ensureActive()
 
         result.fold(
             onSuccess = { vehicles ->
-                _uiState.value = if (vehicles.isEmpty()) {
-                    BusUiState.Empty(timestamp)
+                val state = if (vehicles.isEmpty()) {
+                    BusUiState.Empty(timestamp, station = targetStation)
                 } else {
                     BusUiState.Success(
                         primary = vehicles[0],
                         next = vehicles.getOrNull(1),
                         totalCount = vehicles.size,
-                        updatedAtFormatted = timestamp
+                        updatedAtFormatted = timestamp,
+                        station = targetStation
                     )
                 }
+                emitIfCurrent(generation, targetStation, state)
             },
             onFailure = { error ->
                 if (error is CancellationException) {
                     throw error
                 }
-                _uiState.value = BusUiState.Error(
-                    message = CONNECTION_ERROR_MESSAGE,
-                    updatedAtFormatted = timestamp
+                emitIfCurrent(
+                    generation = generation,
+                    targetStation = targetStation,
+                    state = BusUiState.Error(
+                        message = CONNECTION_ERROR_MESSAGE,
+                        updatedAtFormatted = timestamp,
+                        station = targetStation
+                    )
                 )
             }
         )
+    }
+
+    private fun emitIfCurrent(generation: Long, targetStation: BusStation, state: BusUiState) {
+        synchronized(lock) {
+            if (generation == requestGeneration && _currentStation.value == targetStation) {
+                _uiState.value = state
+            }
+        }
     }
 }

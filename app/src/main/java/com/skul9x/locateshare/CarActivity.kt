@@ -26,20 +26,24 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.skul9x.locateshare.adapter.FavoriteCardAdapter
+import com.skul9x.locateshare.bus.Bus40OverlayHost
+import com.skul9x.locateshare.bus.Bus40OverlayLauncher
 import com.skul9x.locateshare.bus.Bus40OverlayService
 import com.skul9x.locateshare.bus.OverlayPermissionHelper
 import com.skul9x.locateshare.network.ApiService
 import com.skul9x.locateshare.network.AppLogger
 import com.skul9x.locateshare.network.FavoriteLocation
+import com.skul9x.locateshare.network.FavoritesCache
 import com.skul9x.locateshare.network.RetrofitClient
 import com.skul9x.locateshare.util.DoubleTapHandler
 import com.skul9x.locateshare.util.INetworkConnectivityObserver
 import com.skul9x.locateshare.util.NetworkConnectivityObserver
 import com.skul9x.locateshare.util.NetworkUtils
 import com.skul9x.locateshare.util.SupabaseConnectionGuard
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -53,13 +57,20 @@ open class CarActivity : AppCompatActivity() {
     private var currentUrl: String = ""
 
     private var _api: ApiService? = null
+    internal var favoritesCache: FavoritesCache = FavoritesCache.shared
     internal var api: ApiService
         get() = _api ?: RetrofitClient.getApiService().also { _api = it }
         set(value) {
             _api = value
+            if (favoritesCache === FavoritesCache.shared) {
+                favoritesCache = FavoritesCache()
+            }
         }
 
     internal val connectionGuard = SupabaseConnectionGuard()
+    private val fetchLock = Any()
+    internal var currentLocationFetchJob: Job? = null
+    internal var currentTimeProvider: () -> Long = { System.currentTimeMillis() }
     internal var networkObserver: INetworkConnectivityObserver = NetworkConnectivityObserver(this)
     internal var favoritesDoubleTapHandler: DoubleTapHandler? = null
     internal var currentFavoritesDialog: Dialog? = null
@@ -84,7 +95,14 @@ open class CarActivity : AppCompatActivity() {
     internal var isBus40OverlayRunning: () -> Boolean = {
         Bus40OverlayService.isRunning.get()
     }
-    internal var pendingBus40LaunchAfterPermission: Boolean = false
+    internal val bus40OverlayLauncher: Bus40OverlayLauncher by lazy {
+        Bus40OverlayLauncher(createBus40OverlayHost())
+    }
+    internal var pendingBus40LaunchAfterPermission: Boolean
+        get() = bus40OverlayLauncher.pendingLaunchAfterPermission
+        set(value) {
+            bus40OverlayLauncher.pendingLaunchAfterPermission = value
+        }
 
     private val overlayPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -189,8 +207,11 @@ open class CarActivity : AppCompatActivity() {
     }
 
     internal fun handleResume() {
+        val isFetchInFlight = synchronized(fetchLock) { currentLocationFetchJob?.isActive == true }
+        if (isFetchInFlight) return
+
         // Refresh khi quay lại từ Settings (throttled to avoid redundant fetch after auto-dismiss)
-        if (!connectionGuard.shouldThrottleFetch(System.currentTimeMillis())) {
+        if (!connectionGuard.shouldThrottleFetch(currentTimeProvider())) {
             fetchCurrentLocation(isManualReload = false)
         }
     }
@@ -201,6 +222,10 @@ open class CarActivity : AppCompatActivity() {
     }
 
     internal fun handleDestroy() {
+        synchronized(fetchLock) {
+            currentLocationFetchJob?.cancel()
+            currentLocationFetchJob = null
+        }
         networkObserver.stopListening()
         favoritesDoubleTapHandler?.cancelPending()
         currentFavoritesDialog?.dismiss()
@@ -208,33 +233,53 @@ open class CarActivity : AppCompatActivity() {
     }
 
     internal fun onBus40ButtonClicked() {
-        if (isBus40OverlayRunning()) {
-            refreshRunningBus40Overlay()
-            showSafeToast("Cửa sổ Bus 40 đang mở — đã làm mới")
-            return
-        }
-
-        if (overlayPermissionChecker(this)) {
-            requestNotificationPermissionIfNeeded()
-            startBus40OverlayService()
-        } else {
-            pendingBus40LaunchAfterPermission = true
-            showSafeToast(
-                "Vui lòng bật quyền 'Hiển thị trên ứng dụng khác' cho LocateShare",
-                Toast.LENGTH_LONG
-            )
-            launchOverlayPermissionSettings()
-        }
+        bus40OverlayLauncher.launchOrUpdate()
     }
 
     internal fun handleOverlayPermissionResult(granted: Boolean) {
-        if (!pendingBus40LaunchAfterPermission) return
-        pendingBus40LaunchAfterPermission = false
-        if (granted) {
+        bus40OverlayLauncher.onOverlayPermissionResult(granted)
+    }
+
+    private fun createBus40OverlayHost(): Bus40OverlayHost = object : Bus40OverlayHost {
+        override fun canDrawOverlays(): Boolean = overlayPermissionChecker(this@CarActivity)
+
+        override fun isOverlayRunning(): Boolean = isBus40OverlayRunning()
+
+        override fun hasNotificationPermission(): Boolean = notificationPermissionChecker(this@CarActivity)
+
+        override fun requestNotificationPermission() {
             requestNotificationPermissionIfNeeded()
-            startBus40OverlayService()
-        } else {
-            showSafeToast("Chưa cấp quyền hiển thị cửa sổ nổi")
+        }
+
+        override fun openOverlayPermissionSettings() {
+            launchOverlayPermissionSettings()
+        }
+
+        override fun startOverlayService(stationId: Int?) {
+            if (stationId == null) {
+                startBus40OverlayService()
+            } else {
+                ContextCompat.startForegroundService(
+                    this@CarActivity,
+                    Bus40OverlayService.createStartIntent(this@CarActivity, stationId)
+                )
+            }
+        }
+
+        override fun refreshOverlayService(stationId: Int?) {
+            refreshRunningBus40Overlay()
+        }
+
+        override fun switchOverlayStation(stationId: Int) {
+            switchRunningBus40Station(stationId)
+        }
+
+        override fun showToast(message: String, longDuration: Boolean) {
+            showSafeToast(message, if (longDuration) Toast.LENGTH_LONG else Toast.LENGTH_SHORT)
+        }
+
+        override fun logError(message: String) {
+            AppLogger.log(message)
         }
     }
 
@@ -277,6 +322,14 @@ open class CarActivity : AppCompatActivity() {
         }
     }
 
+    internal open fun switchRunningBus40Station(stationId: Int) {
+        try {
+            startService(Bus40OverlayService.createSwitchStationIntent(this, stationId))
+        } catch (e: Exception) {
+            AppLogger.log("Bus40Overlay switch failed: ${e.message}")
+        }
+    }
+
     private fun showSafeToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
         try {
             Toast.makeText(this, message, duration)?.show()
@@ -284,31 +337,43 @@ open class CarActivity : AppCompatActivity() {
     }
 
     open fun fetchCurrentLocation(isManualReload: Boolean = false) {
-        scope.launch {
-            try {
-                val locations = withContext(ioDispatcher) {
-                    api.getCurrentLocation()
-                }
-                connectionGuard.onFetchSuccess()
-                if (locations.isNotEmpty()) {
-                    val loc = locations[0]
-                    if (loc.url.isNotEmpty()) {
-                        currentUrl = loc.url
-                        updateUI(loc.url, loc.name)
-                    } else {
-                        tvLocation.text = "Chưa có địa điểm nào"
-                        tvLocationName.text = ""
+        synchronized(fetchLock) {
+            if (currentLocationFetchJob?.isActive == true) {
+                return
+            }
+            currentLocationFetchJob = scope.launch {
+                val thisJob = coroutineContext[Job]
+                try {
+                    val locations = api.getCurrentLocation()
+                    connectionGuard.onFetchSuccess(currentTimeProvider())
+                    if (locations.isNotEmpty()) {
+                        val loc = locations[0]
+                        if (loc.url.isNotEmpty()) {
+                            currentUrl = loc.url
+                            if (::tvLocation.isInitialized && ::tvLocationName.isInitialized) {
+                                updateUI(loc.url, loc.name)
+                            }
+                        } else if (::tvLocation.isInitialized && ::tvLocationName.isInitialized) {
+                            tvLocation.text = "Chưa có địa điểm nào"
+                            tvLocationName.text = ""
+                        }
                     }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     val action = connectionGuard.handleFetchError(e, isManualReload)
-                    action.locationMessage?.let { tvLocation.text = it }
-                    try {
-                        Toast.makeText(this@CarActivity, action.toastMessage, Toast.LENGTH_SHORT)?.show()
-                    } catch (_: Throwable) {}
+                    if (::tvLocation.isInitialized) {
+                        action.locationMessage?.let { tvLocation.text = it }
+                    }
+                    showSafeToast(action.toastMessage)
                     if (action.shouldOpenWifi) {
                         openWifiSettings()
+                    }
+                } finally {
+                    synchronized(fetchLock) {
+                        if (currentLocationFetchJob === thisJob) {
+                            currentLocationFetchJob = null
+                        }
                     }
                 }
             }
@@ -328,20 +393,18 @@ open class CarActivity : AppCompatActivity() {
     internal open fun openStarredFavorite() {
         scope.launch {
             try {
-                val starred = withContext(ioDispatcher) {
+                val starred = favoritesCache.getStarredFavorite {
                     api.getStarredFavorite()
                 }
                 if (starred.isNotEmpty()) {
                     openMap(starred[0].url)
                 } else {
-                    try {
-                        Toast.makeText(this@CarActivity, EMPTY_STARRED_TOAST, Toast.LENGTH_LONG)?.show()
-                    } catch (_: Throwable) {}
+                    showSafeToast(EMPTY_STARRED_TOAST, Toast.LENGTH_LONG)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                try {
-                    Toast.makeText(this@CarActivity, "Lỗi: ${e.message}", Toast.LENGTH_SHORT)?.show()
-                } catch (_: Throwable) {}
+                showSafeToast("Lỗi: ${e.message}")
             }
         }
     }
@@ -349,24 +412,22 @@ open class CarActivity : AppCompatActivity() {
     internal open fun showFavoritesPopup() {
         scope.launch {
             try {
-                val favorites = withContext(ioDispatcher) {
+                val favorites = favoritesCache.getFavorites {
                     api.getFavorites()
                 }
 
                 if (favorites.isEmpty()) {
-                    try {
-                        Toast.makeText(this@CarActivity, "Chưa có địa điểm ưa thích!\nVào ⚙️ Settings để thêm", Toast.LENGTH_LONG)?.show()
-                    } catch (_: Throwable) {}
+                    showSafeToast("Chưa có địa điểm ưa thích!\nVào ⚙️ Settings để thêm", Toast.LENGTH_LONG)
                     return@launch
                 }
 
                 val dialog = createFavoritesDialog(favorites)
                 currentFavoritesDialog = dialog
                 dialog.show()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                try {
-                    Toast.makeText(this@CarActivity, "Lỗi: ${e.message}", Toast.LENGTH_SHORT)?.show()
-                } catch (_: Throwable) {}
+                showSafeToast("Lỗi: ${e.message}")
             }
         }
     }
